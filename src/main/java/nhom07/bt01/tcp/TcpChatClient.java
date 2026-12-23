@@ -7,6 +7,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import nhom07.bt01.protocol.PacketCodec;
 import nhom07.bt01.protocol.ProtocolConstants;
@@ -66,6 +67,18 @@ public class TcpChatClient {
                 throw new IOException("Invalid TCP_PING reply from " + targetIp + ":" + targetPort);
             }
             return (System.nanoTime() - startNanos) / 1_000_000.0;
+        }
+    }
+
+    /**
+     * Sends a TCP frame with an invalid magic header ("G999") to verify that the
+     * receiving TcpServer drops and logs it in InvalidPacketLogger.
+     */
+    public void sendInvalidMagicTest(String targetIp, int targetPort) throws IOException {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(targetIp, targetPort), ProtocolConstants.TCP_CONNECT_TIMEOUT_MS);
+            socket.getOutputStream().write("G999_INVALID_TCP_TEST".getBytes(StandardCharsets.US_ASCII));
+            socket.getOutputStream().flush();
         }
     }
 }

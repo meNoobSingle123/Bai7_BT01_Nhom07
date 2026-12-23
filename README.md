@@ -21,12 +21,19 @@
 2. Trong NetBeans chọn **File → Open Project...** → chọn thư mục `BAI07-NHOM07-BT01-ChatDiscovery`.
 3. (Khuyên dùng cho macOS) Chuột phải project → **Properties → Run → VM Options**, thêm:
    `-Djava.net.preferIPv4Stack=true`
-4. Biên dịch và chạy bằng dòng lệnh (hoặc bấm nút **Run** trong NetBeans):
+4. Biên dịch và chạy bằng dòng lệnh (hoặc bấm nút **Run** trong NetBeans để mở giao diện Swing `MainFrame`):
    ```bash
    mvn compile
-   mvn exec:java -Dexec.mainClass="nhom07.bt01.app.Tv1QuickTestMain"
+   # Chạy ứng dụng giao diện chính (4 tab: NetworkInterface, Chat/File, Benchmark CSV, Log G071)
+   mvn exec:java -Dexec.mainClass="nhom07.bt01.ui.MainFrame"
+
+   # Hoặc chạy riêng UDP Registry Server (trên 1 máy khi demo 2 mạng qua Tailscale)
+   mvn exec:java -Dexec.mainClass="nhom07.bt01.discovery.UdpRegistryServer"
+
+   # Chạy bộ tự kiểm thử tự động (TV1 Core + TCP và TV2 UDP Discovery)
+   java -Djava.net.preferIPv4Stack=true -cp target/classes nhom07.bt01.app.Tv1QuickTestMain --self-test
+   java -Djava.net.preferIPv4Stack=true -cp target/classes nhom07.bt01.discovery.Tv2DiscoveryTestMain --self-test
    ```
-   *(Khi TV3 hoàn thiện `MainFrame`, đổi `<exec.mainClass>` trong `pom.xml` sang `nhom07.bt01.ui.MainFrame`.)*
 
 ## 4. Cấu hình mạng & Tường lửa (2 mạng vật lý khác nhau)
 - **Kết nối 2 mạng (Wi-Fi + 4G):** Cài **Tailscale** trên máy macOS (Wi-Fi) và máy Windows (4G), đăng nhập chung tài khoản để lấy IP VPN dạng `100.x.y.z`.

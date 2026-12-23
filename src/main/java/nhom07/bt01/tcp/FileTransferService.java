@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import nhom07.bt01.model.FileTransferMeta;
 import nhom07.bt01.model.FileTransferProgress;
@@ -52,6 +53,21 @@ public class FileTransferService {
             String checksumAlgorithm,
             Consumer<FileTransferProgress> progressCallback
     ) throws IOException {
+        return sendFile(targetIp, targetPort, senderName, filePath, checksumAlgorithm, null, progressCallback);
+    }
+
+    /**
+     * Sends a file over TCP port 6070 with optional cancellation flag, progress updates, and checksum ACK.
+     */
+    public FileSendResult sendFile(
+            String targetIp,
+            int targetPort,
+            String senderName,
+            Path filePath,
+            String checksumAlgorithm,
+            AtomicBoolean cancelFlag,
+            Consumer<FileTransferProgress> progressCallback
+    ) throws IOException {
         if (filePath == null || !Files.isRegularFile(filePath)) {
             throw new IOException("File does not exist or is not a regular file: " + filePath);
         }
@@ -87,6 +103,15 @@ public class FileTransferService {
             try (InputStream fileIn = Files.newInputStream(filePath)) {
                 int bytesRead;
                 while ((bytesRead = fileIn.read(buffer)) != -1) {
+                    if (cancelFlag != null && cancelFlag.get()) {
+                        long elapsedNanos = Math.max(1L, System.nanoTime() - startNanos);
+                        double durationSec = elapsedNanos / 1_000_000_000.0;
+                        double throughputMBps = (totalSent / (1024.0 * 1024.0)) / durationSec;
+                        notifyProgress(progressCallback, new FileTransferProgress(
+                                safeFileName, totalSent, fileSize, true, "Cancelled by user"));
+                        return new FileSendResult(false, safeFileName, fileSize, algo, expectedChecksum,
+                                "Cancelled by user", durationSec, throughputMBps);
+                    }
                     byte[] chunk = (bytesRead == buffer.length) ? buffer : java.util.Arrays.copyOf(buffer, bytesRead);
                     PacketCodec.writeTcpFrame(out, ProtocolConstants.TCP_FILE_DATA, chunk);
                     totalSent += bytesRead;
