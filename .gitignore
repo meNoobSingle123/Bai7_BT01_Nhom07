@@ -1,0 +1,27 @@
+# Maven build output
+**/target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+
+# Runtime generated directories & temporary test outputs
+**/received_files_*/
+**/tcp_invalid_packet.log
+**/tcp_benchmark_*.csv
+
+# IDE / NetBeans / IntelliJ / VS Code / Eclipse
+**/nbproject/private/
+**/.idea/
+**/*.iml
+**/.vscode/
+**/.project
+**/.classpath
+**/.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
