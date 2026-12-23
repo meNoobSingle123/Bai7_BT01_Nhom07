@@ -30,9 +30,10 @@
    # Hoặc chạy riêng UDP Registry Server (trên 1 máy khi demo 2 mạng qua Tailscale)
    mvn exec:java -Dexec.mainClass="nhom07.bt01.discovery.UdpRegistryServer"
 
-   # Chạy bộ tự kiểm thử tự động (TV1 Core + TCP và TV2 UDP Discovery)
+   # Chạy bộ tự kiểm thử tự động (TV1 Core, TV2 UDP Discovery, TV3 TCP 7 kịch bản)
    java -Djava.net.preferIPv4Stack=true -cp target/classes nhom07.bt01.app.Tv1QuickTestMain --self-test
    java -Djava.net.preferIPv4Stack=true -cp target/classes nhom07.bt01.discovery.Tv2DiscoveryTestMain --self-test
+   java -Djava.net.preferIPv4Stack=true -cp target/classes nhom07.bt01.tcp.Tv3TcpTestMain
    ```
 
 ## 4. Cấu hình mạng & Tường lửa (2 mạng vật lý khác nhau)

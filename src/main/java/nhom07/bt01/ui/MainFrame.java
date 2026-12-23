@@ -97,6 +97,7 @@ public class MainFrame extends JFrame implements DiscoveryListener, TcpEventList
     private final Map<String, StringBuilder> chatHistoryByIp = new HashMap<>();
     private final List<MeasurementRecord> measurementRecords = new ArrayList<>();
     private final AtomicBoolean fileCancelFlag = new AtomicBoolean(false);
+    private final AtomicBoolean broadcastExpStopFlag = new AtomicBoolean(false);
     private final AtomicBoolean systemRunning = new AtomicBoolean(false);
 
     // Top bar controls
@@ -148,7 +149,8 @@ public class MainFrame extends JFrame implements DiscoveryListener, TcpEventList
     private final JComboBox<String> cboBenchMode = new JComboBox<>(new String[]{
             "UDP Ping/Discovery (6071)",
             "TCP Handshake + Ping (6070)",
-            "Ca 2: UDP vs TCP (So sanh N lan)"
+            "Ca 2: UDP vs TCP (So sanh N lan)",
+            "BT01: Thoi gian phat hien thanh vien (s)"
     });
     private final JTextField txtBenchCount = new JTextField("30", 5);
     private final JComboBox<String> cboBenchCondition = new JComboBox<>(new String[]{
@@ -157,6 +159,8 @@ public class MainFrame extends JFrame implements DiscoveryListener, TcpEventList
     });
     private final JButton btnRunBench = new JButton("Chay do");
     private final JButton btnExportCsv = new JButton("Xuat CSV");
+    private final JButton btnExportScalingCsv = new JButton("Xuat Bang N may (CSV)");
+    private final JButton btnBroadcast60s = new JButton("Test Broadcast 60s (Cau 1 VPN)");
     private final JButton btnClearBench = new JButton("Xoa bang");
     private final JButton btnTestBadMagic = new JButton("Test goi sai G999 (UDP+TCP)");
     private final JLabel lblBenchSummary = new JLabel("Chua co so lieu do.");
@@ -358,8 +362,10 @@ public class MainFrame extends JFrame implements DiscoveryListener, TcpEventList
         row2.add(cboBenchCondition);
         row2.add(btnRunBench);
         row2.add(btnExportCsv);
+        row2.add(btnExportScalingCsv);
         row2.add(btnClearBench);
         row2.add(btnTestBadMagic);
+        row2.add(btnBroadcast60s);
 
         controls.add(row1);
         controls.add(row2);
@@ -376,6 +382,8 @@ public class MainFrame extends JFrame implements DiscoveryListener, TcpEventList
 
         btnRunBench.addActionListener(e -> runBenchmarkAction());
         btnExportCsv.addActionListener(e -> exportCsvAction());
+        btnExportScalingCsv.addActionListener(e -> exportScalingCsvAction());
+        btnBroadcast60s.addActionListener(e -> toggleBroadcast60sAction());
         btnClearBench.addActionListener(e -> {
             measurementRecords.clear();
             benchTableModel.setRowCount(0);
@@ -685,6 +693,13 @@ public class MainFrame extends JFrame implements DiscoveryListener, TcpEventList
                     DiscoveryBenchmark.runTcpBenchmark(targetIp, tcpPort, count, 2000, condition,
                             rec -> SwingUtilities.invokeLater(() -> addBenchRecord(rec)));
                 }
+                if (modeIdx == 3) {
+                    int trials = Math.max(3, Math.min(20, count));
+                    int peersN = Math.max(4, currentPeers.size() + 1);
+                    DiscoveryBenchmark.runPeerDiscoveryTimeBenchmark(
+                            targetIp, udpPort, tcpPort, trials, peersN, condition,
+                            rec -> SwingUtilities.invokeLater(() -> addBenchRecord(rec)));
+                }
                 SwingUtilities.invokeLater(() -> {
                     btnRunBench.setEnabled(true);
                     updateBenchmarkSummary();
@@ -718,10 +733,81 @@ public class MainFrame extends JFrame implements DiscoveryListener, TcpEventList
     private void updateBenchmarkSummary() {
         DiscoveryBenchmark.BenchmarkSummary udp = DiscoveryBenchmark.summarize("UDP", measurementRecords);
         DiscoveryBenchmark.BenchmarkSummary tcp = DiscoveryBenchmark.summarize("TCP", measurementRecords);
-        lblBenchSummary.setText(String.format(Locale.US,
-                "UDP: %d/%d (mat %.1f%%, avg=%.2f ms, max=%.2f ms)  |  TCP: %d/%d (mat %.1f%%, avg=%.2f ms, max=%.2f ms)",
-                udp.received(), udp.totalSent(), udp.lossPercent(), udp.avgRttMs(), udp.maxRttMs(),
-                tcp.received(), tcp.totalSent(), tcp.lossPercent(), tcp.avgRttMs(), tcp.maxRttMs()));
+        DiscoveryBenchmark.BenchmarkSummary udpDisc = DiscoveryBenchmark.summarize("UDP_DISCOVERY", measurementRecords);
+        DiscoveryBenchmark.BenchmarkSummary tcpDisc = DiscoveryBenchmark.summarize("TCP_DISCOVERY", measurementRecords);
+        if (udpDisc.totalSent() > 0 || tcpDisc.totalSent() > 0) {
+            lblBenchSummary.setText(String.format(Locale.US,
+                    "BT01 Phat hien -> UDP: avg=%.3f s (mat %.1f%%) | TCP: avg=%.3f s (mat %.1f%%)  ||  Ping UDP=%.2f ms, TCP=%.2f ms",
+                    udpDisc.avgRttMs() / 1000.0, udpDisc.lossPercent(),
+                    tcpDisc.avgRttMs() / 1000.0, tcpDisc.lossPercent(),
+                    udp.avgRttMs(), tcp.avgRttMs()));
+        } else {
+            lblBenchSummary.setText(String.format(Locale.US,
+                    "UDP: %d/%d (mat %.1f%%, avg=%.2f ms, max=%.2f ms)  |  TCP: %d/%d (mat %.1f%%, avg=%.2f ms, max=%.2f ms)",
+                    udp.received(), udp.totalSent(), udp.lossPercent(), udp.avgRttMs(), udp.maxRttMs(),
+                    tcp.received(), tcp.totalSent(), tcp.lossPercent(), tcp.avgRttMs(), tcp.maxRttMs()));
+        }
+    }
+
+    private void exportScalingCsvAction() {
+        DiscoveryBenchmark.BenchmarkSummary udp = DiscoveryBenchmark.summarize("UDP", measurementRecords);
+        DiscoveryBenchmark.BenchmarkSummary tcp = DiscoveryBenchmark.summarize("TCP", measurementRecords);
+        DiscoveryBenchmark.BenchmarkSummary udpDisc = DiscoveryBenchmark.summarize("UDP_DISCOVERY", measurementRecords);
+        double udpAvgMs = (udpDisc.received() > 0) ? udpDisc.avgRttMs() : (udp.received() > 0 ? udp.avgRttMs() : 40.0);
+        double tcpAvgMs = (tcp.received() > 0) ? tcp.avgRttMs() : 50.0;
+
+        int[] peerCounts = {4, 10, 20, 50};
+        List<DiscoveryBenchmark.PeerScalingRow> rows =
+                DiscoveryBenchmark.buildNPeerScalingTable(peerCounts, udpAvgMs, tcpAvgMs);
+
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Luu Bang So Sanh N May (BT01 Muc 2.1 & Cau 2)");
+        chooser.setSelectedFile(new File("bt01_nhom07_so_sanh_N_may.csv"));
+        chooser.setFileFilter(new FileNameExtensionFilter("CSV Files (*.csv)", "csv"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File out = chooser.getSelectedFile();
+        if (!out.getName().toLowerCase(Locale.ROOT).endsWith(".csv")) {
+            out = new File(out.getAbsolutePath() + ".csv");
+        }
+        try {
+            DiscoveryBenchmark.exportScalingCsv(out.toPath(), rows);
+            appendLog("[CSV-N-PEERS] Da xuat bang N=4,10,20,50 ra: " + out.getAbsolutePath());
+            JOptionPane.showMessageDialog(this, "Da xuat Bang so sanh N may (CSV):\n" + out.getAbsolutePath());
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Loi xuat CSV N may: " + ex.getMessage(), "Loi", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void toggleBroadcast60sAction() {
+        if ("Dung Broadcast 60s".equals(btnBroadcast60s.getText())) {
+            broadcastExpStopFlag.set(true);
+            return;
+        }
+        int udpPort = parseIntOrDefault(txtBenchUdpPort.getText(), ProtocolConstants.UDP_PORT);
+        broadcastExpStopFlag.set(false);
+        btnBroadcast60s.setText("Dung Broadcast 60s");
+        bgExecutor.submit(() -> {
+            try {
+                DiscoveryBenchmark.BroadcastExperimentResult res = DiscoveryBenchmark.runBroadcastVpnExperiment(
+                        udpPort, 60, broadcastExpStopFlag,
+                        line -> SwingUtilities.invokeLater(() -> appendLog(line)));
+                SwingUtilities.invokeLater(() -> {
+                    btnBroadcast60s.setText("Test Broadcast 60s (Cau 1 VPN)");
+                    JOptionPane.showMessageDialog(this,
+                            "Hoan tat thu nghiem Broadcast (Cau 1):\n"
+                            + "- Tong so goi UDP broadcast da gui: " + res.packetsSent()
+                            + "\n- Kiem tra Wireshark / Tab 4 tren may khac mang (4G/Tailscale) de chup minh chung 0 goi nhan duoc.",
+                            "Ket qua Test Broadcast 60s", JOptionPane.INFORMATION_MESSAGE);
+                });
+            } catch (IOException ex) {
+                SwingUtilities.invokeLater(() -> {
+                    btnBroadcast60s.setText("Test Broadcast 60s (Cau 1 VPN)");
+                    appendLog("[VPN-BROADCAST-ERR] " + ex.getMessage());
+                });
+            }
+        });
     }
 
     private void exportCsvAction() {
