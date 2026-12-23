@@ -11,7 +11,7 @@
 ## 2. Phân công mã nguồn theo thư mục (4 thành viên)
 | Thư mục (`src/main/java/nhom07/bt01/...`) | Phụ trách | Máy | Nhánh Git | Nội dung phụ trách |
 |---|---|---|---|---|
-| `protocol/`, `model/`, `network/`, `app/` | **TV1 – Đỗ Mạnh Duy (Trưởng nhóm)** | macOS | `feat/tv1-core-tcp` | Khung Maven NetBeans, giao thức `G071` (`PacketCodec`, `InvalidPacketLogger`), `NetworkInterface` (`NetworkInfoService`), bộ test `Tv1QuickTestMain`, cấu hình Tailscale & review/merge Git |
+| `protocol/`, `model/`, `network/`, `app/` | **TV1 – Đỗ Mạnh Duy (Trưởng nhóm)** | macOS | `duy-tv1` | Khung Maven NetBeans, giao thức `G071` (`PacketCodec`, `InvalidPacketLogger`), `NetworkInterface` (`NetworkInfoService`), bộ test `Tv1QuickTestMain`, cấu hình Tailscale & review/merge Git |
 | `discovery/` | **TV2 – Nguyễn Hoàng Khiêm** | Windows | `feat/udp-discovery` | **UDP Broadcast (3s/10s) & UDP Registry Server (`6071`)**: `UdpBroadcastDiscovery`, `UdpRegistryServer`, `UdpRegistryClient`, thử nghiệm chứng minh Broadcast trên VPN (xem `discovery/README_TV2.md`) |
 | `tcp/` | **TV3 – Nguyễn Phan Việt Hoàng** | Windows | `feat/tcp-chat-file` | **TCP Chat 1–1 & Truyền tệp + Checksum (`6070`)**: `TcpServer`, `TcpChatClient`, `FileTransferService`, `ChecksumUtil` (tiếp nhận khung lõi, hoàn thiện/kiểm thử Chat & File SHA-256/MD5 xuyên 2 mạng; xem `tcp/README_TV3.md`) |
 | `ui/`, `benchmark/` | **TV4 – Nguyễn Bùi Minh Phi** | Windows | `feat/ui-benchmark` | **Giao diện Swing (`MainFrame`), Đo đạc CSV (`DiscoveryBenchmark`), `clumsy` 10%, Wireshark & Video demo ≤ 5 phút** (xem `ui/README_TV3.md` và `benchmark/README_TV4.md`) |
