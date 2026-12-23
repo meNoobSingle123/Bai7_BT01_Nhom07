@@ -1,0 +1,19 @@
+# NetBeans Ant build & dist artifacts
+BT01_Nhom07_ChatP2P/build/
+BT01_Nhom07_ChatP2P/dist/
+BT01_Nhom07_ChatP2P/nbproject/private/
+
+# Java compiled outputs & logs
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~

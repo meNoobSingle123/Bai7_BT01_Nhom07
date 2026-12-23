@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="BT01_Nhom07_ChatP2P" default="default" basedir=".">
+    <description>Builds, tests, and runs the project BT01_Nhom07_ChatP2P.</description>
+    <import file="nbproject/build-impl.xml"/>
+</project>

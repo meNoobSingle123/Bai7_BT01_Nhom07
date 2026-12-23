@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project basedir=".." default="default" name="BT01_Nhom07_ChatP2P-impl">
+    <target name="default" depends="jar" description="Build whole project."/>
+
+    <target name="init">
+        <property file="nbproject/private/private.properties"/>
+        <property file="nbproject/project.properties"/>
+        <mkdir dir="${build.classes.dir}"/>
+        <mkdir dir="${build.test.classes.dir}"/>
+        <mkdir dir="${build.test.results.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+        <mkdir dir="${dist.javadoc.dir}"/>
+    </target>
+
+    <target name="compile" depends="init" description="Compile project.">
+        <javac srcdir="${src.dir}"
+               destdir="${build.classes.dir}"
+               includeantruntime="false"
+               encoding="${source.encoding}"
+               release="${javac.source}"
+               debug="true">
+            <classpath path="${javac.classpath}"/>
+        </javac>
+        <copy todir="${build.classes.dir}">
+            <fileset dir="${src.dir}" excludes="${build.classes.excludes}"/>
+        </copy>
+    </target>
+
+    <target name="compile-single" depends="init" description="Compile selected files.">
+        <fail unless="javac.includes">Must select some files in the IDE or set javac.includes</fail>
+        <javac srcdir="${src.dir}"
+               destdir="${build.classes.dir}"
+               includes="${javac.includes}"
+               includeantruntime="false"
+               encoding="${source.encoding}"
+               release="${javac.source}"
+               debug="true">
+            <classpath path="${javac.classpath}"/>
+        </javac>
+    </target>
+
+    <target name="jar" depends="compile" description="Build JAR.">
+        <jar destfile="${dist.jar}" basedir="${build.classes.dir}" manifest="${manifest.file}">
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}"/>
+            </manifest>
+        </jar>
+    </target>
+
+    <target name="run" depends="compile" description="Run main class.">
+        <java classname="${main.class}" fork="true">
+            <classpath path="${run.classpath}"/>
+            <jvmarg line="${run.jvmargs}"/>
+        </java>
+    </target>
+
+    <target name="run-single" depends="compile" description="Run selected class.">
+        <fail unless="run.class">Must select one file in the IDE or set run.class</fail>
+        <java classname="${run.class}" fork="true">
+            <classpath path="${run.classpath}"/>
+            <jvmarg line="${run.jvmargs}"/>
+        </java>
+    </target>
+
+    <target name="debug" depends="compile" description="Debug project in IDE.">
+        <fail unless="netbeans.home">This target can only run inside the NetBeans IDE.</fail>
+        <java classname="${main.class}" fork="true">
+            <classpath path="${debug.classpath}"/>
+            <jvmarg line="${run.jvmargs}"/>
+        </java>
+    </target>
+
+    <target name="compile-test" depends="compile" description="Compile tests.">
+        <javac srcdir="${test.src.dir}"
+               destdir="${build.test.classes.dir}"
+               includeantruntime="false"
+               encoding="${source.encoding}"
+               release="${javac.source}"
+               debug="true">
+            <classpath path="${javac.test.classpath}"/>
+        </javac>
+    </target>
+
+    <target name="test" depends="compile-test" description="Run unit tests.">
+        <echo message="No unit tests configured."/>
+    </target>
+
+    <target name="javadoc" depends="init" description="Build Javadoc.">
+        <javadoc sourcepath="${src.dir}" destdir="${dist.javadoc.dir}" encoding="${source.encoding}"/>
+    </target>
+
+    <target name="clean" depends="init" description="Clean build products.">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+</project>
