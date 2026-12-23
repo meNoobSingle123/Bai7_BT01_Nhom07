@@ -1,0 +1,17 @@
+# Maven build output
+target/
+
+# NetBeans user-specific files
+nbactions.xml
+nb-configuration.xml
+nbproject/private/
+
+# OS files (macOS & Windows)
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Runtime logs & received test files
+logs/
+received_files/
+*.log

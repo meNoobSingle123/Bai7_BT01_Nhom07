@@ -1,0 +1,7 @@
+# Enforce consistent LF line endings across macOS and Windows
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.docx binary
+*.pdf binary
