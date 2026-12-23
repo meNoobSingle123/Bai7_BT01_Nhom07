@@ -1,7 +1,7 @@
-# Hướng dẫn cho TV4 (Windows) – Package `nhom07.bt01.benchmark`
+# Hướng dẫn cho TV4 – Nguyễn Bùi Minh Phi (Windows) – Package `nhom07.bt01.benchmark`
 
-## Nhiệm vụ code & đo đạc của TV4 (nhánh `feat/benchmark`)
-Tạo `DiscoveryBenchmark.java` để đo chỉ số của **BT01** theo đúng `BAI07-BTN-HuongDan.pdf`:
+## Nhiệm vụ Đo đạc, `clumsy` 10%, Wireshark & Video của Nguyễn Bùi Minh Phi (nhánh `feat/ui-benchmark`)
+Tạo `DiscoveryBenchmark.java` để đo chỉ số của **BT01** theo đúng `BAI07-BTN-HuongDan.pdf` (lưu ý dùng `Locale.US` khi xuất CSV để số thập phân dùng dấu `.`), đồng thời chạy `clumsy` 10%, chụp Wireshark và quay/dựng video demo ≤ 5 phút:
 
 ### Chỉ số bắt buộc của BT01 (Mục 2.1)
 1. **Thời gian phát hiện thành viên mới (s):**

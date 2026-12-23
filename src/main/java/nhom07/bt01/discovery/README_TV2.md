@@ -1,6 +1,6 @@
-# Hướng dẫn cho TV2 (Windows) – Package `nhom07.bt01.discovery`
+# Hướng dẫn cho TV2 – Nguyễn Hoàng Khiêm (Windows) – Package `nhom07.bt01.discovery`
 
-## Nhiệm vụ code của TV2 (UDP cổng `6071`, nhánh `feat/udp-discovery`)
+## Nhiệm vụ code của Nguyễn Hoàng Khiêm (UDP cổng `6071`, nhánh `feat/udp-discovery`)
 Tạo 3 lớp sau trong thư mục này (không sửa file ở `protocol/`, `model/`, `network/`, `tcp/`):
 
 1. `UdpBroadcastDiscovery.java` (implements `DiscoveryService`):

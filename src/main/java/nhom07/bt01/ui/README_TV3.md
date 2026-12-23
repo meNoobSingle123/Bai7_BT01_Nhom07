@@ -1,7 +1,7 @@
-# Hướng dẫn cho TV3 (Windows) – Package `nhom07.bt01.ui`
+# Hướng dẫn cho TV4 – Nguyễn Bùi Minh Phi (Windows) – Package `nhom07.bt01.ui`
 
-## Nhiệm vụ code của TV3 (Java Swing, nhánh `feat/ui-swing`)
-Tạo `MainFrame.java` (và `.form` nếu dùng NetBeans GUI Builder — **chỉ mình TV3 chỉnh file `.form`**).
+## Nhiệm vụ code Giao diện Swing của Nguyễn Bùi Minh Phi (nhánh `feat/ui-benchmark`)
+Tạo `MainFrame.java` (và `.form` nếu dùng NetBeans GUI Builder — **chỉ mình Nguyễn Bùi Minh Phi chỉnh file `.form`**).
 
 ### 4 khu vực bắt buộc trên giao diện
 1. **Tab/Panel Giao diện mạng (`NetworkInterface`):**
